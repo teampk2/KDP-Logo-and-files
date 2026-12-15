@@ -1,0 +1,23 @@
+two critical bugs that need to be fixed in both Single Image Mode and Batch Convert Mode:
+
+Bug 1: Line Art / Kids Worksheet Produces a Solid Black Blob (Paths: 1)
+
+As shown in the screenshots, selecting Line Art / Coloring or Kids Worksheet outputs a single giant solid black silhouette (Paths: 1, 725.5 KB) instead of crisp black outlines on a transparent background.
+How to fix the Line Art / Contour Trace engine:
+1. Fix Foreground vs. Background Polarity & fill-rule:
+	• The tracer is currently filling the outer boundary of the drawing as one solid black shape and ignoring interior white cutouts.
+	• Ensure that only dark pixels (luminance < threshold) are treated as foreground shapes, and white pixels (luminance >= threshold) are treated as transparent background (opacity = 0 / ignored).
+	• When combining outer and inner contours (like the inside of the child's face, clothes, and star), either output separate <path> elements for each connected black stroke OR add fill-rule="evenodd" to compound <path> elements so interior white areas cut out properly instead of turning solid black.
+2. Verify Canvas Pre-Processing before Tracing:
+	• Make sure the offscreen Canvas is filled with solid #FFFFFF before drawing the image (in case the input has transparent pixels that default to rgba(0,0,0,0), which have luminance = 0 and get read as solid black!).
+	• Apply the 1.5px / 2.5px Stroke Thickness cleanly (via morphological dilation or SVG stroke width) without merging the entire drawing into a single blob.
+
+Bug 2: Green Selection Highlight Fails Between Presets & Speed/Quality (and in Batch Mode)
+
+Currently, clicking a Tracing Speed & Quality button (Fast, Balanced, High Quality) does not highlight in green (or overrides the selected Use Case Preset), and Batch Convert Mode is missing the green active highlight completely.
+How to fix the UI Selection States:
+1. Separate State Variables: Use two completely independent React state variables—selectedPreset (e.g., 'line-art') and selectedQuality (e.g., 'balanced')—so selecting a preset and selecting a speed/quality tier can both be highlighted in green at the same time without unselecting each other.
+2. Share the Exact Same Button Component / Styling in Both Modes:
+	• Use the exact same green active styling (bg-emerald-500/15 border-emerald-500 text-emerald-300) for both USE CASE PRESETS and TRACING SPEED & QUALITY.
+	• Ensure Batch Convert Mode uses these exact same two state variables (selectedPreset and selectedQuality) and green active highlight styles so both sections clearly show their selected green state in Single Mode and Batch Mode.
+Inspect my vectorization function and state hooks first, fix the black blob polarity/fill-rule bug, and separate the two green selection states cleanly.
