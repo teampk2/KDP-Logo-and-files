@@ -1,23 +1,61 @@
-two critical bugs that need to be fixed in both Single Image Mode and Batch Convert Mode:
+## 18 Realistic Human-Movement Video Prompts — 4K, 16:9
 
-Bug 1: Line Art / Kids Worksheet Produces a Solid Black Blob (Paths: 1)
+**Global style for all prompts:** 4K UHD, 16:9, 24 fps, 6–8 seconds, realistic medical-dermatology educational video. Primary motion is natural human performance — breathing, blinking, swallowing, subtle facial micro-expressions, head turns, hand gestures, weight shifts, and gentle skin touching. Camera movement is secondary and slow: slight push-in, gentle arc, or micro focus pull only. Soft diffused clinical lighting, realistic skin texture, shallow depth of field, isolated white background where specified. No text, no watermark, no logo.
 
-As shown in the screenshots, selecting Line Art / Coloring or Kids Worksheet outputs a single giant solid black silhouette (Paths: 1, 725.5 KB) instead of crisp black outlines on a transparent background.
-How to fix the Line Art / Contour Trace engine:
-1. Fix Foreground vs. Background Polarity & fill-rule:
-	• The tracer is currently filling the outer boundary of the drawing as one solid black shape and ignoring interior white cutouts.
-	• Ensure that only dark pixels (luminance < threshold) are treated as foreground shapes, and white pixels (luminance >= threshold) are treated as transparent background (opacity = 0 / ignored).
-	• When combining outer and inner contours (like the inside of the child's face, clothes, and star), either output separate <path> elements for each connected black stroke OR add fill-rule="evenodd" to compound <path> elements so interior white areas cut out properly instead of turning solid black.
-2. Verify Canvas Pre-Processing before Tracing:
-	• Make sure the offscreen Canvas is filled with solid #FFFFFF before drawing the image (in case the input has transparent pixels that default to rgba(0,0,0,0), which have luminance = 0 and get read as solid black!).
-	• Apply the 1.5px / 2.5px Stroke Thickness cleanly (via morphological dilation or SVG stroke width) without merging the entire drawing into a single blob.
+**Global negative prompt:** text, watermark, logo, cartoon, plastic skin, extra fingers, deformed hands, distorted face, unnatural morphing, warping, sudden zoom, fast camera shake, exaggerated expressions, talking, medical procedure, blood, needles, AI artifacts, flicker.
 
-Bug 2: Green Selection Highlight Fails Between Presets & Speed/Quality (and in Batch Mode)
+---
 
-Currently, clicking a Tracing Speed & Quality button (Fast, Balanced, High Quality) does not highlight in green (or overrides the selected Use Case Preset), and Batch Convert Mode is missing the green active highlight completely.
-How to fix the UI Selection States:
-1. Separate State Variables: Use two completely independent React state variables—selectedPreset (e.g., 'line-art') and selectedQuality (e.g., 'balanced')—so selecting a preset and selecting a speed/quality tier can both be highlighted in green at the same time without unselecting each other.
-2. Share the Exact Same Button Component / Styling in Both Modes:
-	• Use the exact same green active styling (bg-emerald-500/15 border-emerald-500 text-emerald-300) for both USE CASE PRESETS and TRACING SPEED & QUALITY.
-	• Ensure Batch Convert Mode uses these exact same two state variables (selectedPreset and selectedQuality) and green active highlight styles so both sections clearly show their selected green state in Single Mode and Batch Mode.
-Inspect my vectorization function and state hooks first, fix the black blob polarity/fill-rule bug, and separate the two green selection states cleanly.
+### 1. Dry, cracked lips with peeling skin
+**Prompt:** 4K, 16:9, realistic human-movement macro video. A person with dry, cracked lips and visible peeling skin on an isolated white background. Natural movement: slow breathing, gentle lip compression, a subtle swallow, and one slow blink; the lips part slightly then relax without speaking. A soft head tilt reveals the peeling texture. Camera holds a steady macro framing with a very slow push-in and gentle focus pull onto the cracked surface. Soft clinical lighting, realistic skin detail, natural micro-expressions, no exaggerated motion, 6–8 seconds.
+
+### 2. Cheek with dry, peeling skin
+**Prompt:** 4K, 16:9, realistic dermatology video. Close-up of a person’s cheek with dry, peeling skin and visible flakes under bright soft lighting. Natural movement: the person slowly turns the head left and right, blinks naturally, and lightly presses the cheek with two fingertips, then releases; the jaw shifts slightly as they swallow. Camera follows with a slow lateral slide and soft focus pull onto the flaking texture. Realistic skin movement, natural expression, clean neutral background, no fast zoom, 6–8 seconds.
+
+### 3. Man’s chin with shaving rash and ingrown hairs
+**Prompt:** 4K, 16:9, realistic macro skin video. A man’s chin with shaving rash, redness, and ingrown hairs, isolated on white. Natural movement: he slowly turns his jaw left and right, clenches and relaxes the jaw once, blinks, and gently rubs the chin with his fingertips as if checking irritation. Subtle neck movement and breathing. Camera performs a slow orbital macro move with a gentle focus pull onto irritated follicles. Realistic stubble and skin texture, soft clinical lighting, no talking, 6–8 seconds.
+
+### 4. Woman’s face with dark spots and hyperpigmentation
+**Prompt:** 4K, 16:9, realistic skin-condition video. A woman’s face with visible dark spots and hyperpigmentation, isolated on white. Natural movement: she slowly turns her head from three-quarter to frontal, blinks twice, gives a small closed-mouth smile, and lightly touches the cheek with her fingertips while looking toward the camera. Breathing and shoulder movement are subtle. Camera glides slowly in a gentle arc and focus-pulls onto the pigmentation. Realistic pores and skin texture, soft beauty-dermatology lighting, clean white background, 6–8 seconds.
+
+### 5. Arm with red, scaly psoriasis patches
+**Prompt:** 4K, 16:9, realistic macro dermatology video. An arm with red, scaly psoriasis patches on an isolated white background. Natural movement: the person slowly rotates the forearm, flexes and relaxes the fingers, and gently runs the opposite hand near the patches without scratching; the shoulder shifts slightly with breathing. Camera slowly pushes in and focus-pulls onto the scaly plaque. Realistic skin texture, soft clinical lighting, natural hand movement, no exaggerated gestures, 6–8 seconds.
+
+### 6. Elderly woman’s face with fine lines, wrinkles, and sagging skin
+**Prompt:** 4K, 16:9, realistic aging and skincare video. An elderly woman’s face with fine lines, deep wrinkles, and sagging skin in soft natural light. Natural movement: she blinks slowly, tilts her head gently, gives a warm subtle smile, and raises one hand to lightly touch her cheek; breathing and small shoulder movement are visible. Camera moves from a gentle three-quarter portrait to a slow macro push-in on the cheek and eye area. Natural skin texture, realistic aging detail, soft daylight, no fast zoom, 6–8 seconds.
+
+### 7. Stretch marks on abdomen after pregnancy
+**Prompt:** 4K, 16:9, realistic medical-cosmetic video. Close-up of stretch marks on a woman’s abdomen after pregnancy, isolated on white. Natural movement: she breathes slowly, shifts her weight slightly, and gently traces the stretch marks with her fingertips; the abdomen rises and falls naturally. Camera performs a slow vertical slide and soft focus pull across the skin texture. Respectful natural movement, realistic skin detail, soft diffused lighting, clean white background, no exaggerated motion, 6–8 seconds.
+
+### 8. Tired young man with dark circles and under-eye bags
+**Prompt:** 4K, 16:9, realistic lifestyle-skincare video. A tired young man with pronounced dark circles and under-eye bags sits in front of a computer. Natural movement: he blinks slowly, rubs one eye with the back of his hand, sighs, shifts his posture, leans back slightly, then looks toward the screen and back toward camera. Screen glow and cool ambient light. Camera slowly pushes in from medium close-up to an under-eye macro with gentle focus pull. Realistic fatigue details, natural human movement, shallow depth of field, 6–8 seconds.
+
+### 9. Dry, cracked hands showing eczema
+**Prompt:** 4K, 16:9, realistic dermatology video. Dry, cracked hands showing eczema on an isolated white background. Natural movement: the person slowly opens and closes the fingers, rubs the hands together gently, then turns one palm up and lightly touches the cracked area with the other thumb; wrists rotate naturally. Camera moves in a slow macro slide and focus-pulls onto the cracked skin. High-resolution realistic texture, soft clinical lighting, clean white background, natural hand anatomy, 6–8 seconds.
+
+### 10. Skin surface with mole and small skin tags
+**Prompt:** 4K, 16:9, realistic macro medical video. Macro close-up of a skin surface with a mole and small skin tags, isolated on white. Natural movement: the person slowly turns the shoulder or arm, shifts weight, and gently presses near the mole with a fingertip, then releases; skin moves naturally with the touch. Camera performs a slow orbital macro move and focus pull onto the mole and skin tags. Realistic skin texture, soft clinical lighting, clean white background, no exaggerated motion, 6–8 seconds.
+
+### 11. Thighs with cellulite dimples
+**Prompt:** 4K, 16:9, realistic body-skin video. Macro close-up of thighs with visible cellulite dimples, isolated on white. Natural movement: the woman shifts her weight from one leg to the other, slowly steps in place once, and rests a hand on the thigh; the skin moves and dimples change naturally with the weight shift. Camera slowly slides along the thigh with raking soft light. Realistic body skin, natural movement, clean white background, body-positive medical-cosmetic style, 6–8 seconds.
+
+### 12. Nose with blackheads and clogged pores
+**Prompt:** 4K, 16:9, realistic dermatology macro video. Macro detail of a nose with visible blackheads and clogged pores, isolated on white. Natural movement: the person slowly turns the head side to side, blinks, scrunches the nose once, and gently touches the side of the nose with a fingertip; breathing is visible. Camera slowly pushes in and focus-pulls across the pores. Realistic skin texture, soft clinical lighting, clean white background, natural facial movement, 6–8 seconds.
+
+### 13. Woman’s forehead with oily skin, enlarged pores, and shine
+**Prompt:** 4K, 16:9, realistic cosmetic-dermatology video. Macro detail of a woman’s forehead showing oily skin, enlarged pores, and shine. Natural movement: she blinks, raises and relaxes her eyebrows, turns her head slightly, and lightly presses the forehead with the back of her hand, then lowers it; natural shine moves with the light. Camera glides slowly across the forehead with a soft focus pull. Realistic skin detail, clean neutral background, soft beauty lighting, no product logo, 6–8 seconds.
+
+### 14. Forehead with melasma from sun damage
+**Prompt:** 4K, 16:9, realistic dermatology video. Macro view of a forehead with melasma dark patches caused by sun damage, isolated on white. Natural movement: the woman slowly turns her head, brushes her hair back with one hand, blinks, and gently touches the forehead near the patches; subtle breathing and shoulder movement. Camera performs a slow push-in and lateral slide with focus pull onto the dark patches. Realistic skin texture, soft clinical lighting, clean white background, 6–8 seconds.
+
+### 15. Middle-aged woman with rosacea on cheeks and nose
+**Prompt:** 4K, 16:9, realistic medical dermatology video. A middle-aged woman with visible redness and rosacea across her cheeks and nose, isolated on white. Natural movement: she slowly turns her head, blinks, gives a small closed-mouth smile, and lightly touches one cheek with her fingertips; breathing and a slight shoulder shift are visible. Camera moves from frontal portrait to a slow cheek-and-nose macro with focus pull onto redness. Natural skin texture, soft clinical lighting, clean white background, 6–8 seconds.
+
+### 16. Person with vitiligo on face and hands
+**Prompt:** 4K, 16:9, realistic authentic dermatology video. A person with vitiligo showing depigmented patches on face and hands, isolated on white. Natural movement: they slowly look at their hands, turn the palms over, raise one hand toward the face, gently touch the cheek, then look toward camera with a calm subtle smile; blinking and breathing are natural. Camera slowly orbits from face to hands and back. Authentic representation, realistic skin texture, soft diffused lighting, clean white background, 6–8 seconds.
+
+### 17. Young man with acne scars and pitted marks on cheeks
+**Prompt:** 4K, 16:9, realistic skin-texture video. A young man with visible acne scars and pitted marks on his cheeks, isolated on white. Natural movement: he slowly turns his head to show each cheek, blinks, lightly touches the cheek with his fingertips, and gives a slight jaw shift; breathing and shoulder movement are subtle. Camera pushes in slowly from three-quarter portrait to a cheek macro with raking light. Realistic pitted texture, soft clinical lighting, clean white background, 6–8 seconds.
+
+### 18. Split image: acne scars vs clear skin comparison
+**Prompt:** 4K, 16:9, realistic dermatology comparison video. Split-screen face composition: left side shows acne scars and pitted marks, right side shows clear smooth skin, isolated on white. Natural movement: the person slowly turns the head slightly left and right, blinks naturally, and gently touches each cheek with a fingertip; the split line remains fixed and sharp while both sides show consistent human movement. Camera holds a steady frontal frame with a very slow push-in and soft focus pull. High-resolution realistic skin texture, clean white background, no morphing, no text, 6–8 seconds.
